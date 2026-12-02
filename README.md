@@ -1,0 +1,47 @@
+# Portfolio
+
+Frontend engineer portfolio. Next.js (App Router), React, TypeScript, plain CSS. Greyscale bento layout with one visitor-chosen accent color.
+
+## Run
+
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build
+npm run lint
+```
+
+## Deploy (GitHub Pages)
+
+The site is a static export: `npm run build` writes plain HTML to `out/`.
+
+1. Create a new GitHub repo for the portfolio and push this project to its `main` branch.
+2. In the repo, go to Settings, Pages, and set the source to **GitHub Actions**.
+3. `.github/workflows/deploy.yml` builds and publishes `out/` on every push to `main`.
+4. For a custom domain: add it under Settings, Pages, then point DNS at GitHub (a CNAME record to `<username>.github.io` for a subdomain, or A records for an apex domain). Optionally add the domain to a `public/CNAME` file.
+
+The site is served from the domain root, so no `basePath` is needed. If you ever host it under a path like `username.github.io/portfolio`, add `basePath: "/portfolio"` to `next.config.ts`.
+
+Cache Components and partial prerendering are turned off in `next.config.ts` because they cannot be used with a static export. The site does not need them.
+
+## Where things live
+
+| Path | What |
+| --- | --- |
+| `src/data/portfolio.ts` | All copy and project data. Replace the `[bracketed]` placeholders. |
+| `src/app/globals.css` | Design tokens (theme, accent, tile tones) and all styles. |
+| `src/app/page.tsx` | Home page, composed from tiles. |
+| `src/app/work/[slug]/page.tsx` | Case study template, one page per project in the data file. |
+| `src/components/` | Tiles, header, footer, command palette. |
+| `src/lib/preferences.ts` | Theme and accent state. `<html data-theme data-accent>` is the source of truth, saved to `localStorage`. |
+| `src/lib/init-preferences-script.ts` | Inline script that applies saved preferences before first paint (no flash). |
+
+## Adding a project
+
+Add an entry to `projects` in `src/data/portfolio.ts`. It appears on the home page and gets its own `/work/<slug>` page. Project tiles cycle through three grey tones.
+
+## Notes
+
+- Fonts (Bricolage Grotesque, Inter, JetBrains Mono) are self-hosted through `next/font`.
+- `⌘K` / `Ctrl+K` opens a search dialog built on the native `<dialog>` element.
+- The home page is three bundles (intro, work, about), each with a heading and a wide gap between them. Add new tiles to the bundle they belong to rather than as loose extras.
