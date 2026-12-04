@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { AboutTile, ContactTile } from "@/components/AboutContact";
 import { Hero } from "@/components/Hero";
 import { PersonalizeTile } from "@/components/PersonalizeTile";
@@ -6,49 +7,62 @@ import { ProjectTile } from "@/components/ProjectTile";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ExperienceTile, StackTile } from "@/components/Specimens";
-import { projects } from "@/data/portfolio";
+import { getProjects } from "@/data/portfolio";
+import { hasLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n";
 
 // The page is three bundles, each with its own heading and a wide gap between them:
 // intro, work, about. Tiles inside a bundle sit close together.
-export default function Home() {
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const dict = getDictionary(lang);
+  const projects = getProjects(dict);
+
   return (
     <div className="container">
-      <SiteHeader />
+      <SiteHeader lang={lang} dict={dict} />
       <main className="bundles">
         <div className="row">
-          <Hero />
+          <Hero dict={dict} />
           <div className="hero-side">
-            <Portrait />
-            <PersonalizeTile />
+            <Portrait dict={dict} />
+            <PersonalizeTile dict={dict} />
           </div>
         </div>
 
         <section id="work" className="bundle" aria-labelledby="work-heading">
           <h2 id="work-heading" className="bundle__title">
-            Selected work
+            {dict.work.heading}
           </h2>
           <div className="row">
             {projects.map((project, i) => (
-              <ProjectTile key={project.slug} project={project} tone={((i % 3) + 1) as 1 | 2 | 3} />
+              <ProjectTile
+                key={project.slug}
+                project={project}
+                tone={((i % 3) + 1) as 1 | 2 | 3}
+                lang={lang}
+                caseStudyLabel={dict.work.caseStudy}
+              />
             ))}
           </div>
         </section>
 
         <section id="about" className="bundle" aria-labelledby="about-heading">
           <h2 id="about-heading" className="bundle__title">
-            About
+            {dict.about.heading}
           </h2>
           <div className="row">
-            <AboutTile />
-            <ExperienceTile />
+            <AboutTile dict={dict} />
+            <ExperienceTile dict={dict} />
           </div>
           <div className="row">
-            <StackTile />
-            <ContactTile />
+            <StackTile dict={dict} />
+            <ContactTile dict={dict} />
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter dict={dict} />
     </div>
   );
 }

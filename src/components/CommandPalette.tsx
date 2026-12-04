@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 
 export type PaletteItem = { label: string; href: string; hint?: string };
 
-export function CommandPalette({ items }: { items: PaletteItem[] }) {
+export type PaletteLabels = { search: string; dialog: string; placeholder: string; input: string; empty: string };
+
+export function CommandPalette({ items, labels }: { items: PaletteItem[]; labels: PaletteLabels }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
 
@@ -36,14 +38,14 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
         onClick={() => dialogRef.current?.showModal()}
         aria-haspopup="dialog"
       >
-        <span className="muted">Search</span>
+        <span className="muted">{labels.search}</span>
         <kbd>⌘K</kbd>
       </button>
 
       <dialog
         ref={dialogRef}
         className="palette"
-        aria-label="Search or jump to"
+        aria-label={labels.dialog}
         onClose={() => setQuery("")}
         onClick={(event) => {
           if (event.target === dialogRef.current) close();
@@ -58,8 +60,8 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
           <input
             className="palette__input"
             type="search"
-            placeholder="Search or jump to…"
-            aria-label="Search"
+            placeholder={labels.placeholder}
+            aria-label={labels.input}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             autoFocus
@@ -77,7 +79,7 @@ export function CommandPalette({ items }: { items: PaletteItem[] }) {
             ))}
           </ul>
         ) : (
-          <p className="palette__empty">No results.</p>
+          <p className="palette__empty">{labels.empty}</p>
         )}
       </dialog>
     </>

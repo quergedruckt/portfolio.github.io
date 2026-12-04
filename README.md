@@ -28,17 +28,23 @@ Cache Components and partial prerendering are turned off in `next.config.ts` bec
 
 | Path | What |
 | --- | --- |
-| `src/data/portfolio.ts` | All copy and project data. Replace the `[bracketed]` placeholders. |
+| `src/i18n/dictionaries/en.ts`, `de.ts` | All copy, in English and German. Replace the `[bracketed]` placeholders in both. `de.ts` is typed against `en.ts`, so a missing key fails the build. |
+| `src/data/portfolio.ts` | Language-neutral data: name, email, project slugs and years, tech stack icons. |
 | `src/app/globals.css` | Design tokens (theme, accent, tile tones) and all styles. |
-| `src/app/page.tsx` | Home page, composed from tiles. |
-| `src/app/work/[slug]/page.tsx` | Case study template, one page per project in the data file. |
+| `src/app/[lang]/page.tsx` | Home page, composed from tiles. One copy per language (`/en/`, `/de/`). |
+| `src/app/(root)/page.tsx` | The bare `/` URL: picks a language in the browser and redirects. |
+| `src/app/[lang]/work/[slug]/page.tsx` | Case study template, one page per project and language. |
 | `src/components/` | Tiles, header, footer, command palette. |
 | `src/lib/preferences.ts` | Theme and accent state. `<html data-theme data-accent>` is the source of truth, saved to `localStorage`. |
 | `src/lib/init-preferences-script.ts` | Inline script that applies saved preferences before first paint (no flash). |
 
 ## Adding a project
 
-Add an entry to `projects` in `src/data/portfolio.ts`. It appears on the home page and gets its own `/work/<slug>` page. Project tiles cycle through three grey tones.
+Add the slug, number, year and visual to `projectBase` in `src/data/portfolio.ts`, then add the same slug under `projects` in both dictionaries. It appears on the home page and gets its own `/<lang>/work/<slug>/` page. Project tiles cycle through three grey tones.
+
+## Languages
+
+English (`/en/`) and German (`/de/`). The header has an EN / DE switch that keeps you on the same page and remembers the choice in `localStorage`. Visiting `/` redirects to the saved language, else the browser language if it is German, else English. To add a language, add it to `locales` in `src/i18n/config.ts` and create a dictionary file typed as `Dictionary`.
 
 ## Notes
 

@@ -145,6 +145,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .site-nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
 
+.lang-switch {
+  display: flex; padding: 3px; gap: 2px;
+  border: 1px solid var(--line); border-radius: 999px;
+  font-family: var(--font-code); font-size: 12px;
+}
+/* The ::after widens the hit area to 44px tall without growing the pill. */
+.site-nav .lang-switch a {
+  position: relative; min-height: 34px; padding: 0 12px; color: var(--mute);
+}
+.site-nav .lang-switch a::after { content: ""; position: absolute; inset: -6px -2px; }
+.site-nav .lang-switch a:hover { text-decoration: none; color: var(--ink); }
+.site-nav .lang-switch a[aria-current="true"] { background: var(--ink); color: var(--bg); }
+
 .search-button {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px;
   border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
@@ -339,12 +352,6 @@ a:hover .arrow, a:focus-visible .arrow { transform: translate(4px, -4px); }
     color: var(--ink); font-size: 11px; font-weight: 400;
   }
 }
-/* Text-only items match the icon tiles (same height and corner radius) so rows line up. */
-.chip {
-  display: flex; align-items: center; height: 48px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: 14px; font-size: 14px;
-}
-
 /* ------------------------------------------------------------------ */
 /* About + contact                                                     */
 /* ------------------------------------------------------------------ */

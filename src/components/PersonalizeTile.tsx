@@ -1,9 +1,11 @@
 "use client";
 
+import type { Dictionary } from "@/i18n";
 import { ACCENTS, setPreference, usePreference, type Theme } from "@/lib/preferences";
 
 // Accent color and theme live in one tile: both are "make the page yours" controls.
-export function PersonalizeTile() {
+export function PersonalizeTile({ dict }: { dict: Dictionary }) {
+  const t = dict.personalize;
   const accent = usePreference("accent", "lime");
   const theme = usePreference<Theme>("theme", "dark");
   const isDark = theme === "dark";
@@ -12,7 +14,7 @@ export function PersonalizeTile() {
     <section className="panel personalize" aria-labelledby="personalize-heading">
       <div>
         <h3 id="personalize-heading" className="eyebrow">
-          Make it yours
+          {t.heading}
         </h3>
         <div className="swatches">
           {ACCENTS.map((option) => (
@@ -21,19 +23,19 @@ export function PersonalizeTile() {
               type="button"
               className="swatch"
               style={{ background: option.color }}
-              aria-label={option.label}
+              aria-label={t.accents[option.id]}
               aria-pressed={accent === option.id}
               onClick={() => setPreference("accent", option.id)}
             />
           ))}
         </div>
         <p className="muted" style={{ marginTop: 20, fontSize: 15 }}>
-          Pick the accent. The whole page follows.
+          {t.hint}
         </p>
       </div>
 
       <div className="personalize__theme">
-        <span id="theme-label">{isDark ? "Dark mode" : "Light mode"}</span>
+        <span id="theme-label">{isDark ? t.dark : t.light}</span>
         <button
           type="button"
           role="switch"

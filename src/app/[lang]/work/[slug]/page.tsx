@@ -3,36 +3,42 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getNextProject, getProject, projects } from "@/data/portfolio";
+import { getNextProject, getProject, projectSlugs } from "@/data/portfolio";
+import { hasLocale, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n";
 
 // Static export: only the projects listed in the data file exist as pages.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+  return locales.flatMap((lang) => projectSlugs.map((slug) => ({ lang, slug })));
 }
 
-export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const project = getProject(slug);
+export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  if (!hasLocale(lang)) return {};
+  const project = getProject(getDictionary(lang), slug);
   return project ? { title: project.title, description: project.intro } : {};
 }
 
-export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
-  const { slug } = await params;
-  const project = getProject(slug);
+export default async function CaseStudy({ params }: PageProps<"/[lang]/work/[slug]">) {
+  const { lang, slug } = await params;
+  if (!hasLocale(lang)) notFound();
+  const dict = getDictionary(lang);
+  const project = getProject(dict, slug);
   if (!project) notFound();
 
-  const next = getNextProject(project.slug);
+  const t = dict.caseStudy;
+  const next = getNextProject(dict, project.slug);
 
   return (
     <div className="container">
-      <SiteHeader />
+      <SiteHeader lang={lang} dict={dict} />
       <main>
         <article>
           <header className="case-hero">
             <p className="eyebrow">
-              Case study {project.number} · {project.year}
+              {t.label} {project.number} · {project.year}
             </p>
             <h1>{project.title}</h1>
             <p className="case-hero__intro">{project.intro}</p>
@@ -40,19 +46,19 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
 
           <dl className="panel case-meta">
             <div>
-              <dt className="eyebrow">Role</dt>
+              <dt className="eyebrow">{t.role}</dt>
               <dd>{project.role}</dd>
             </div>
             <div>
-              <dt className="eyebrow">Year</dt>
+              <dt className="eyebrow">{t.year}</dt>
               <dd>{project.year}</dd>
             </div>
             <div>
-              <dt className="eyebrow">Stack</dt>
+              <dt className="eyebrow">{t.stack}</dt>
               <dd>{project.stack}</dd>
             </div>
             <div>
-              <dt className="eyebrow">Result</dt>
+              <dt className="eyebrow">{t.result}</dt>
               <dd>{project.result}</dd>
             </div>
           </dl>
@@ -80,8 +86,8 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
             ))}
           </div>
 
-          <Link href={`/work/${next.slug}`} className="panel next-project" aria-label={`Next case study: ${next.title}`}>
-            <span className="eyebrow">Next case study</span>
+          <Link href={`/${lang}/work/${next.slug}/`} className="panel next-project" aria-label={`${t.next}: ${next.title}`}>
+            <span className="eyebrow">{t.next}</span>
             <span className="next-project__title">
               {next.title}{" "}
               <span className="arrow" aria-hidden="true">
@@ -91,7 +97,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
           </Link>
         </article>
       </main>
-      <SiteFooter />
+      <SiteFooter dict={dict} />
     </div>
   );
 }

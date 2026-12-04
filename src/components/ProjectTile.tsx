@@ -1,13 +1,24 @@
 import Link from "next/link";
 import type { Project } from "@/data/portfolio";
+import type { Locale } from "@/i18n/config";
 import { ProjectVisual } from "./ProjectVisual";
 
-export function ProjectTile({ project, tone }: { project: Project; tone: 1 | 2 | 3 }) {
+export function ProjectTile({
+  project,
+  tone,
+  lang,
+  caseStudyLabel,
+}: {
+  project: Project;
+  tone: 1 | 2 | 3;
+  lang: Locale;
+  caseStudyLabel: string;
+}) {
   return (
     <Link
-      href={`/work/${project.slug}`}
+      href={`/${lang}/work/${project.slug}/`}
       className={`tile tile--${tone}`}
-      aria-label={`${project.title}, case study`}
+      aria-label={`${project.title}, ${caseStudyLabel}`}
     >
       <span className="tile__meta">
         <span>{project.number}</span>
