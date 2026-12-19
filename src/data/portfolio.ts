@@ -74,13 +74,29 @@ export function getNextProject(dict: Dictionary, slug: string) {
 }
 
 export const profile = {
-  name: "Your Name",
-  email: "hello@example.com",
+  name: "Anna Schwedes",
+  role: "Frontend developer",
+  email: "schwedes.anna@gmail.com",
+  availability: "Available from 2027",
   year: 2026,
   // Put a photo in /public (e.g. /public/portrait.jpg) and set src to "/portrait.jpg".
   // While src is null the tile shows a placeholder.
-  portrait: { src: null as string | null },
+  portrait: { src: null as string | null, alt: "[Short description of your photo]" },
+  about: {
+    statement: "[A short, personal statement about how you work and what you care about.]",
+    body: "[Two or three sentences on your background and what you are looking for next.]",
+  },
+  cta: "Let's build something fast.",
+  pageStats: "This page: [XX] KB · Lighthouse [100]",
 };
+
+// Placeholder experience: most recent first.
+export const experience = [
+  { role: "Frontend Developer", company: "Strix DE", years: "2025–Present" },
+  { role: "Fullstack Developer", company: "bestit GmbH", years: "2023–25" },
+  { role: "Frontend Developer", company: "Awesome Technologies Innovationslabor GmbH", years: "2021–23" },
+  { role: "Fullstack Developer", company: ":em engineering methods AG", years: "2018–21" },
+];
 
 export type TechItem = {
   name: string;
